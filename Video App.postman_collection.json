@@ -1,0 +1,55 @@
+{
+	"info": {
+		"_postman_id": "393a030c-45e1-4e07-b8b4-de949978abdb",
+		"name": "Video App",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30456950"
+	},
+	"item": [
+		{
+			"name": "upload videos",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "video",
+							"type": "file",
+							"src": [
+								"/C:/Users/pc/Videos/SampleVideo_1280x720_1mb.mkv",
+								"/C:/Users/pc/Videos/SampleVideo_1280x720_2mb.mkv"
+							]
+						},
+						{
+							"key": "email",
+							"value": "kokanitimothy@gmail.com",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:3000/upload",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"upload"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Request",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		}
+	]
+}

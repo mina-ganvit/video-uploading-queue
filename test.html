@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Upload with Status</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .upload-container {
+        text-align: center;
+        margin-bottom: 50px;
+      }
+      .upload-container input {
+        display: none;
+      }
+      .upload-container {
+        border: 2px dashed #007bff;
+        padding: 20px;
+        text-align: center;
+        border-radius: 10px;
+        background-color: #f9f9f9;
+      }
+      .upload-container label {
+        background-color: #007bff;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .file-list {
+        list-style: none;
+        padding: 0;
+      }
+      .file-list li {
+        padding: 10px;
+        margin-bottom: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .file-status {
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="upload-container">
+      <label for="file-input">Upload Files</label>
+      <input type="file" id="file-input" multiple />
+    </div>
+
+    <label for="email">Email</label>
+    <input type="text" id="email" />
+
+    <ul class="file-list" id="file-list"></ul>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+      const fileInput = document.getElementById("file-input");
+      const fileList = document.getElementById("file-list");
+      const email = document.getElementById("email");
+      const socket = io("http://localhost:3000"); // Connect to your backend
+      console.log("-------->socket", socket);
+
+      socket.on("connect", () => {
+        console.log("Connected to Socket.IO server");
+      });
+      fileInput.addEventListener("change", () => {
+        const files = Array.from(fileInput.files);
+
+        files.forEach((file) => {
+          const formData = new FormData();
+          formData.append("video", file);
+          formData.append("email", email);
+
+          // Display the file with status as "Pending"
+          const listItem = document.createElement("li");
+          listItem.textContent = file.name;
+          const status = document.createElement("span");
+          status.textContent = "Pending";
+          status.className = "file-status";
+          listItem.appendChild(status);
+          fileList.appendChild(listItem);
+
+          let fileListResponse = [];
+
+          // Upload file to backend
+          fetch("http://localhost:3000/upload", {
+            method: "POST",
+            body: formData,
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              console.log(data);
+
+              // Add the file ID to track its status
+              //   listItem.setAttribute("data-id", data.data);
+              //   listItem.setAttribute("data-path", data.data);
+              fileListResponse = data.data;
+            });
+        });
+      });
+
+      // Listen for status updates from the server
+      socket.on("statusUpdate", (data) => {
+        console.log("----------------->datat", data);
+
+        const items = document.querySelectorAll(".file-list li");
+
+        items.forEach((item) => {
+          //   for (let item of fileListResponse) {
+          console.log("item.textContent", item);
+          //   console.log("item.textContent", item.textContent);
+          //   console.log("data.path", data.path);
+
+          if (item.textContent.includes(data.path)) {
+            item.querySelector(".file-status").textContent = data.status;
+          }
+          //   }
+        });
+      });
+    </script>
+  </body>
+</html>
